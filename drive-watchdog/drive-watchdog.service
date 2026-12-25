@@ -1,0 +1,7 @@
+[Unit]
+Description=Check the cloud folder: reconnect it, or say what is wrong
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/drive-watchdog.sh
+Nice=10

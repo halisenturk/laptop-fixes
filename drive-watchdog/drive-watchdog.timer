@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the cloud folder every half hour
+
+[Timer]
+OnStartupSec=2min
+OnCalendar=*:0/30
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

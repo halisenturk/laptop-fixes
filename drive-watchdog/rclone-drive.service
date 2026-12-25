@@ -1,0 +1,20 @@
+[Unit]
+Description=Cloud folder (rclone mount)
+After=network-online.target
+Wants=network-online.target
+# An expired permission must not restart the service forever: 5 tries, then the watchdog takes over
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+# After a crash the old mount stays behind ("Transport endpoint is not connected"): remove it first
+ExecStartPre=-/bin/sh -c 'grep -q " %h/Cloud fuse.rclone " /proc/mounts && fusermount3 -uz "%h/Cloud"'
+ExecStart=/usr/bin/rclone mount "drive:" %h/Cloud --vfs-cache-mode full --vfs-cache-max-age 24h --dir-cache-time 72h
+ExecStop=/usr/bin/fusermount3 -u %h/Cloud
+# The cache may not fill the disk
+Environment=RCLONE_VFS_CACHE_MAX_SIZE=10G RCLONE_VFS_CACHE_MIN_FREE_SPACE=5G
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=default.target
